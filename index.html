@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5b301">
+<title>سجل النقلات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --text:#1c1f24; --muted:#6b7280; --line:#e5e7eb;
+  --taxi:#f5b301; --taxi-dark:#c98f00; --in:#2563eb; --out:#16a34a; --danger:#dc2626;
+  --chip:#f1f3f6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1115; --card:#1a1d23; --text:#f1f3f6; --muted:#9aa1ad; --line:#2a2f37; --chip:#242830; }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  padding:0 0 calc(24px + env(safe-area-inset-bottom));min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+header{background:var(--taxi);color:#1c1f24;padding:calc(14px + env(safe-area-inset-top)) 0 18px;
+  border-radius:0 0 22px 22px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+header h1{font-size:22px;font-weight:800;text-align:center;margin-bottom:10px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav button{width:42px;height:42px;border-radius:12px;border:none;background:rgba(0,0,0,.12);
+  font-size:22px;font-weight:700;color:#1c1f24;cursor:pointer}
+.nav .mid{flex:1;text-align:center}
+.nav .mid .d{font-size:18px;font-weight:800}
+.nav .mid .s{font-size:13px;opacity:.75}
+.todayBtn{display:block;margin:8px auto 0;border:none;background:#1c1f24;color:var(--taxi);
+  font-family:inherit;font-weight:700;font-size:13px;padding:5px 14px;border-radius:20px;cursor:pointer}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid var(--line)}
+.card h2{font-size:16px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.tag{display:inline-block;width:10px;height:10px;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.amt{border:none;border-radius:12px;padding:14px 4px;font-family:inherit;font-size:18px;font-weight:800;
+  color:#fff;cursor:pointer;transition:transform .08s}
+.amt:active{transform:scale(.94)}
+.in .amt{background:var(--in)} .out .amt{background:var(--out)}
+.custom{display:flex;gap:8px;margin-top:8px}
+.custom input{flex:1;min-width:0;border:1px solid var(--line);background:var(--chip);color:var(--text);
+  border-radius:12px;padding:10px;font-family:inherit;font-size:16px;text-align:center}
+.custom button{border:none;border-radius:12px;padding:0 16px;font-family:inherit;font-weight:700;
+  font-size:15px;color:#fff;cursor:pointer}
+.in .custom button{background:var(--in)} .out .custom button{background:var(--out)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat .v{font-size:28px;font-weight:800}
+.stat .l{font-size:13px;color:var(--muted)}
+.stat.money .v{color:var(--taxi-dark)}
+@media (prefers-color-scheme: dark){.stat.money .v{color:var(--taxi)}}
+.split{display:flex;justify-content:space-around;font-size:13px;color:var(--muted);margin-top:10px}
+.split b{color:var(--text)}
+.list{list-style:none}
+.list li{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;
+  border-bottom:1px dashed var(--line);font-size:15px}
+.list li:last-child{border-bottom:none}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;color:#fff;margin-inline-start:6px}
+.pill.in{background:var(--in)} .pill.out{background:var(--out)}
+.del{border:none;background:none;color:var(--danger);font-size:18px;cursor:pointer;padding:2px 8px}
+.empty{color:var(--muted);text-align:center;font-size:14px;padding:8px}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;border:none;background:none;font-family:inherit;font-size:14px;font-weight:700;
+  padding:8px;border-radius:9px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.actions button{border:none;border-radius:12px;padding:12px 4px;font-family:inherit;font-size:15px;
+  font-weight:700;cursor:pointer;background:var(--chip);color:var(--text)}
+.actions .wa{background:#25d366;color:#fff}
+.monthHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.monthHead button{width:36px;height:36px;border-radius:10px;border:none;background:var(--chip);
+  color:var(--text);font-size:18px;font-weight:700;cursor:pointer}
+.monthHead .t{font-size:17px;font-weight:800}
+.monthTotal{background:var(--taxi);color:#1c1f24;border-radius:14px;padding:12px;text-align:center;margin-bottom:10px}
+.monthTotal .v{font-size:26px;font-weight:800}
+.monthTotal .l{font-size:13px;font-weight:700}
+.days li{cursor:pointer}
+.days li.cur{background:var(--chip);border-radius:10px}
+.months li{cursor:pointer}
+.months li.cur{background:var(--chip);border-radius:10px}
+.money{font-weight:800}
+.small{font-size:12px;color:var(--muted)}
+.backup{display:flex;gap:8px}
+.backup button,.backup label{flex:1;text-align:center;border:1px solid var(--line);background:var(--chip);color:var(--text);
+  border-radius:12px;padding:10px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(120px);
+  background:#1c1f24;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;font-weight:700;
+  transition:transform .25s;z-index:9;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>🚕 سجل النقلات</h1>
+    <div class="nav">
+      <button id="prevDay" aria-label="اليوم السابق">›</button>
+      <div class="mid"><div class="d" id="dayName"></div><div class="s" id="dayDate"></div></div>
+      <button id="nextDay" aria-label="اليوم التالي">‹</button>
+    </div>
+    <button class="todayBtn" id="goToday">العودة لليوم</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="card in">
+    <h2><span class="tag" style="background:var(--in)"></span>داخلي</h2>
+    <div class="grid" id="inBtns"></div>
+    <div class="custom"><input id="inCustom" type="number" inputmode="decimal" step="0.25" placeholder="مبلغ آخر"><button data-type="in">إضافة</button></div>
+  </div>
+
+  <div class="card out">
+    <h2><span class="tag" style="background:var(--out)"></span>خارجي</h2>
+    <div class="grid" id="outBtns"></div>
+    <div class="custom"><input id="outCustom" type="number" inputmode="decimal" step="0.25" placeholder="مبلغ آخر"><button data-type="out">إضافة</button></div>
+  </div>
+
+  <div class="stats" style="margin-bottom:12px">
+    <div class="stat"><div class="v" id="dayCount">0</div><div class="l">عدد النقلات</div></div>
+    <div class="stat money"><div class="v" id="dayTotal">0</div><div class="l">مجموع اليوم</div></div>
+  </div>
+
+  <div class="card">
+    <h2>نقلات هذا اليوم</h2>
+    <ul class="list" id="dayList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>📅 الشهر</h2>
+    <div class="monthHead">
+      <button id="prevMonth" aria-label="الشهر السابق">›</button>
+      <div class="t" id="monthTitle"></div>
+      <button id="nextMonth" aria-label="الشهر التالي">‹</button>
+    </div>
+    <div class="monthTotal">
+      <div class="v" id="monthTotal">0</div>
+      <div class="l">مجموع هذا الشهر فقط</div>
+    </div>
+    <div class="split">
+      <span>النقلات: <b id="monthCount">0</b></span>
+      <span>داخلي: <b id="monthIn">0</b></span>
+      <span>خارجي: <b id="monthOut">0</b></span>
+    </div>
+    <h2 style="margin-top:14px">أيام هذا الشهر</h2>
+    <ul class="list days" id="monthDays"></ul>
+  </div>
+
+  <div class="card">
+    <h2>إرسال التقرير</h2>
+    <div class="seg" id="reportSeg">
+      <button data-r="day" class="on">هذا اليوم</button>
+      <button data-r="month">هذا الشهر</button>
+    </div>
+    <div class="actions">
+      <button class="wa" id="sendWa">واتساب</button>
+      <button id="sendShare">مشاركة</button>
+      <button id="sendCopy">نسخ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🗂️ الأشهر</h2>
+    <p class="small" style="margin-bottom:6px">كل شهر بمجموعه لوحده، اضغط على أي شهر لفتحه</p>
+    <ul class="list months" id="monthsList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>💾 نسخة احتياطية</h2>
+    <p class="small" style="margin-bottom:10px">البيانات محفوظة على هذا الجهاز فقط. احفظ نسخة كل فترة حتى لا تضيع.</p>
+    <div class="backup">
+      <button id="exportBtn">حفظ نسخة</button>
+      <label>استرجاع نسخة<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+    </div>
+  </div>
+
+</main>
+<div id="toast"></div>
+
+<script>
+(function(){
+  const KEY = 'naqlat_monthly_v1';
+  const PRESETS = { in:[0,5,7,10], out:[10,12,15,20,40] };
+  const MONTHS = ['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+  const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const TYPE_NAME = { in:'داخلي', out:'خارجي' };
+
+  // ---------- storage ----------
+  function load(){
+    try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.trips)) return d; }catch(e){}
+    return { trips:[] };
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('تعذّر الحفظ على الجهاز'); } }
+  let db = load();
+
+  // ---------- dates ----------
+  const pad = n => String(n).padStart(2,'0');
+  const keyOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const monthOf = k => k.slice(0,7);
+  const fromKey = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+  const monthTitle = mk => { const [y,m]=mk.split('-').map(Number); return MONTHS[m-1]+' '+y; };
+  const fmt = n => { const r = Math.round(n*100)/100; return r.toLocaleString('en-US',{maximumFractionDigits:2}); };
+
+  let curDay = keyOf(new Date());
+  let curMonth = monthOf(curDay);
+  let reportMode = 'day';
+
+  // ---------- helpers ----------
+  const tripsOfDay = k => db.trips.filter(t=>t.date===k);
+  const tripsOfMonth = mk => db.trips.filter(t=>monthOf(t.date)===mk);
+  const sum = arr => arr.reduce((s,t)=>s+Number(t.amount||0),0);
+  const $ = id => document.getElementById(id);
+
+  function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
+
+  function addTrip(type, amount){
+    if(amount===null || String(amount).trim()===''){ toast('اكتب مبلغ صحيح'); return; }
+    amount = Number(amount);
+    if(isNaN(amount) || amount<0){ toast('اكتب مبلغ صحيح'); return; }
+    const now = new Date();
+    db.trips.push({ id: Date.now()+''+Math.random().toString(36).slice(2,6), date:curDay, type, amount,
+      time: pad(now.getHours())+':'+pad(now.getMinutes()) });
+    save(); render();
+    toast('تمت إضافة '+TYPE_NAME[type]+' '+fmt(amount));
+    if(navigator.vibrate) navigator.vibrate(25);
+  }
+  function delTrip(id){
+    const t = db.trips.find(x=>x.id===id); if(!t) return;
+    if(!confirm('حذف نقلة '+TYPE_NAME[t.type]+' بمبلغ '+fmt(t.amount)+'؟')) return;
+    db.trips = db.trips.filter(x=>x.id!==id); save(); render();
+  }
+
+  // ---------- render ----------
+  function render(){
+    const d = fromKey(curDay), isToday = curDay===keyOf(new Date());
+    $('dayName').textContent = isToday ? 'اليوم — '+DAYS[d.getDay()] : DAYS[d.getDay()];
+    $('dayDate').textContent = d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+    $('goToday').style.visibility = isToday ? 'hidden' : 'visible';
+
+    const dt = tripsOfDay(curDay);
+    $('dayCount').textContent = dt.length;
+    $('dayTotal').textContent = fmt(sum(dt));
+    const dl = $('dayList'); dl.innerHTML='';
+    if(!dt.length) dl.innerHTML='<li class="empty">لا يوجد نقلات لهذا اليوم</li>';
+    dt.slice().reverse().forEach((t,i)=>{
+      const li=document.createElement('li');
+      li.innerHTML='<span><b>'+(dt.length-i)+'.</b><span class="pill '+t.type+'">'+TYPE_NAME[t.type]+'</span> <span class="small">'+(t.time||'')+'</span></span>'+
+        '<span><span class="money">'+fmt(t.amount)+'</span><button class="del" aria-label="حذف">✕</button></span>';
+      li.querySelector('.del').onclick=()=>delTrip(t.id);
+      dl.appendChild(li);
+    });
+
+    // month
+    const mt = tripsOfMonth(curMonth);
+    $('monthTitle').textContent = monthTitle(curMonth);
+    $('monthTotal').textContent = fmt(sum(mt));
+    $('monthCount').textContent = mt.length;
+    $('monthIn').textContent = fmt(sum(mt.filter(t=>t.type==='in')));
+    $('monthOut').textContent = fmt(sum(mt.filter(t=>t.type==='out')));
+    const byDay = {};
+    mt.forEach(t=>{ (byDay[t.date]=byDay[t.date]||[]).push(t); });
+    const md = $('monthDays'); md.innerHTML='';
+    const dayKeys = Object.keys(byDay).sort().reverse();
+    if(!dayKeys.length) md.innerHTML='<li class="empty">لا يوجد نقلات في هذا الشهر</li>';
+    dayKeys.forEach(k=>{
+      const dd=fromKey(k), li=document.createElement('li');
+      if(k===curDay) li.className='cur';
+      li.innerHTML='<span>'+DAYS[dd.getDay()]+' '+dd.getDate()+' <span class="small">('+byDay[k].length+' نقلة)</span></span><span class="money">'+fmt(sum(byDay[k]))+'</span>';
+      li.onclick=()=>{ curDay=k; render(); window.scrollTo({top:0,behavior:'smooth'}); };
+      md.appendChild(li);
+    });
+
+    // months list — each month alone, no grand total
+    const byMonth = {};
+    db.trips.forEach(t=>{ const m=monthOf(t.date); (byMonth[m]=byMonth[m]||[]).push(t); });
+    const ml = $('monthsList'); ml.innerHTML='';
+    const mKeys = Object.keys(byMonth).sort().reverse();
+    if(!mKeys.length) ml.innerHTML='<li class="empty">لا يوجد بيانات بعد</li>';
+    mKeys.forEach(m=>{
+      const li=document.createElement('li');
+      if(m===curMonth) li.className='cur';
+      li.innerHTML='<span>'+monthTitle(m)+' <span class="small">('+byMonth[m].length+' نقلة)</span></span><span class="money">'+fmt(sum(byMonth[m]))+'</span>';
+      li.onclick=()=>{ curMonth=m; renderMonthOnly(); };
+      ml.appendChild(li);
+    });
+  }
+  function renderMonthOnly(){ render(); }
+
+  // ---------- report ----------
+  function reportText(){
+    if(reportMode==='day'){
+      const d=fromKey(curDay), dt=tripsOfDay(curDay);
+      let s='🚕 تقرير النقلات\n📅 '+DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+'\n\n';
+      dt.forEach((t,i)=>{ s+=(i+1)+'. '+TYPE_NAME[t.type]+' — '+fmt(t.amount)+(t.time?' ('+t.time+')':'')+'\n'; });
+      s+='\nعدد النقلات: '+dt.length;
+      s+='\nداخلي: '+fmt(sum(dt.filter(t=>t.type==='in')))+'  |  خارجي: '+fmt(sum(dt.filter(t=>t.type==='out')));
+      s+='\n💰 مجموع اليوم: '+fmt(sum(dt));
+      return s;
+    }
+    const mt=tripsOfMonth(curMonth), byDay={};
+    mt.forEach(t=>{ (byDay[t.date]=byDay[t.date]||[]).push(t); });
+    let s='🚕 تقرير شهر '+monthTitle(curMonth)+'\n\n';
+    Object.keys(byDay).sort().forEach(k=>{
+      const dd=fromKey(k); s+=DAYS[dd.getDay()]+' '+dd.getDate()+': '+byDay[k].length+' نقلة — '+fmt(sum(byDay[k]))+'\n';
+    });
+    s+='\nعدد النقلات: '+mt.length;
+    s+='\nداخلي: '+fmt(sum(mt.filter(t=>t.type==='in')))+'  |  خارجي: '+fmt(sum(mt.filter(t=>t.type==='out')));
+    s+='\n💰 مجموع الشهر: '+fmt(sum(mt));
+    return s;
+  }
+
+  // ---------- migrate old data (one time, if this app has no data yet) ----------
+  function tryMigrate(){
+    if(db.trips.length) return;
+    try{ if(localStorage.getItem(KEY+'_migrated')) return; }catch(e){ return; }
+    const found=[];
+    const isDate = v => typeof v==='string' && /^\d{4}-\d{1,2}-\d{1,2}/.test(v);
+    const normDate = v => { const m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m[1]+'-'+pad(m[2])+'-'+pad(m[3]); };
+    const amountOf = o => { for(const k of ['amount','price','value','fare','v','a','sum','total']) if(o && !isNaN(Number(o[k])) && o[k]!==null && o[k]!=='') return Number(o[k]); return NaN; };
+    const typeOf = o => { const s=JSON.stringify(o); return /خارج|out|ext/i.test(s)?'out':'in'; };
+    function walk(node, dateCtx){
+      if(Array.isArray(node)){ node.forEach(x=>walk(x,dateCtx)); return; }
+      if(node && typeof node==='object'){
+        const dk = Object.keys(node).find(k=>['date','day','d'].includes(k) && isDate(node[k]));
+        const date = dk ? normDate(node[dk]) : dateCtx;
+        const a = amountOf(node);
+        if(date && a>0 && !Object.values(node).some(v=>Array.isArray(v))){ found.push({date,amount:a,type:typeOf(node)}); return; }
+        Object.keys(node).forEach(k=>walk(node[k], isDate(k)?normDate(k):date));
+        return;
+      }
+      if(typeof node==='number' && node>0 && dateCtx) found.push({date:dateCtx,amount:node,type:'in'});
+    }
+    try{
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i); if(k.startsWith(KEY)) continue;
+        try{ walk(JSON.parse(localStorage.getItem(k)), isDate(k)?normDate(k):null); }catch(e){}
+      }
+    }catch(e){}
+    if(found.length){
+      db.trips = found.map((t,i)=>({id:'m'+i+Date.now(),date:t.date,type:t.type,amount:t.amount,time:''}));
+      save(); setTimeout(()=>toast('تم نقل '+found.length+' نقلة من البرنامج القديم'),600);
+    }
+    try{ localStorage.setItem(KEY+'_migrated','1'); }catch(e){}
+  }
+
+  // ---------- wiring ----------
+  function buildBtns(type){
+    const box=$(type==='in'?'inBtns':'outBtns');
+    box.style.gridTemplateColumns='repeat('+PRESETS[type].length+',1fr)';
+    PRESETS[type].forEach(v=>{ const b=document.createElement('button'); b.className='amt'; b.textContent=fmt(v); b.onclick=()=>addTrip(type,v); box.appendChild(b); });
+  }
+  buildBtns('in'); buildBtns('out');
+  document.querySelectorAll('.custom button').forEach(b=>{
+    b.onclick=()=>{ const inp=$(b.dataset.type==='in'?'inCustom':'outCustom'); addTrip(b.dataset.type, inp.value); inp.value=''; };
+  });
+  document.querySelectorAll('.custom input').forEach(inp=>inp.addEventListener('keydown',e=>{ if(e.key==='Enter') inp.nextElementSibling.click(); }));
+
+  function shiftDay(n){ const d=fromKey(curDay); d.setDate(d.getDate()+n); curDay=keyOf(d); curMonth=monthOf(curDay); render(); }
+  $('prevDay').onclick=()=>shiftDay(-1);
+  $('nextDay').onclick=()=>shiftDay(1);
+  $('goToday').onclick=()=>{ curDay=keyOf(new Date()); curMonth=monthOf(curDay); render(); };
+  function shiftMonth(n){ const [y,m]=curMonth.split('-').map(Number); const d=new Date(y,m-1+n,1); curMonth=d.getFullYear()+'-'+pad(d.getMonth()+1); render(); }
+  $('prevMonth').onclick=()=>shiftMonth(-1);
+  $('nextMonth').onclick=()=>shiftMonth(1);
+
+  document.querySelectorAll('#reportSeg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#reportSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); reportMode=b.dataset.r;
+  });
+  $('sendWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(reportText()),'_blank');
+  $('sendShare').onclick=async()=>{
+    const text=reportText();
+    if(navigator.share){ try{ await navigator.share({text}); }catch(e){} }
+    else { $('sendCopy').click(); }
+  };
+  $('sendCopy').onclick=async()=>{
+    const text=reportText();
+    try{ await navigator.clipboard.writeText(text); toast('تم النسخ'); }
+    catch(e){ const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); toast('تم النسخ'); }catch(_){ toast('تعذّر النسخ'); } ta.remove(); }
+  };
+
+  $('exportBtn').onclick=()=>{
+    const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='naqlat-backup-'+keyOf(new Date())+'.json'; document.body.appendChild(a); a.click(); a.remove();
+    toast('تم حفظ النسخة');
+  };
+  $('importFile').onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const d=JSON.parse(r.result);
+        if(!d || !Array.isArray(d.trips)) throw 0;
+        if(!confirm('استرجاع '+d.trips.length+' نقلة؟ سيتم استبدال البيانات الحالية.')) return;
+        db={trips:d.trips}; save(); render(); toast('تم الاسترجاع');
+      }catch(_){ toast('الملف غير صالح'); }
+    };
+    r.readAsText(f); e.target.value='';
+  };
+
+  tryMigrate();
+  render();
+})();
+</script>
+</body>
+</html>
